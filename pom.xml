@@ -167,10 +167,10 @@
     </dependency>
 
     <!-- Module only, not the starter: the chat model is built by hand so a missing
-         GEMINI_API_KEY leaves the feature off instead of failing startup. -->
+         OPENROUTER_API_KEY leaves the feature off instead of failing startup. -->
     <dependency>
       <groupId>org.springframework.ai</groupId>
-      <artifactId>spring-ai-google-genai</artifactId>
+      <artifactId>spring-ai-openai</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.ai</groupId>

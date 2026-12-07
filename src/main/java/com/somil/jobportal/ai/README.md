@@ -94,7 +94,7 @@ option first. Changing how a strategy builds text needs a new id (e.g. `job_full
 | Variable | Default | Meaning |
 |---|---|---|
 | `AI_EMBEDDING_ENABLED` | `false` | Master switch (the backfill profile turns it on) |
-| `GEMINI_API_KEY` | (none) | Already used by the AI assistant |
+| `GEMINI_API_KEY` | (none) | Gemini key for embeddings |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Embedding model |
 | `GEMINI_EMBEDDING_DIMENSIONS` | `768` | Must match the `VECTOR(768)` columns |
 | `AI_EMBEDDING_BATCH_SIZE` | `50` | Texts per Gemini call (max 100) |
@@ -155,9 +155,9 @@ sharing the 30-second AI limit with the other assistants).
 
 - **What is sent:** the `cand_profile_v1` text and the `job_full_v1` text, the same fields the
   embeddings use. No name, contact details, pay, work authorization or resume.
-- **How:** Spring AI `ChatClient` (`spring-ai-google-genai`, Spring AI 1.1.x) with structured output
-  mapped to records. The module is wired by hand, not through the starter, so a missing
-  `GEMINI_API_KEY` disables the feature instead of failing startup. One attempt, 30-second timeout.
+- **How:** Spring AI `ChatClient` (`spring-ai-openai`, Spring AI 1.1.x) pointed at OpenRouter, with
+  JSON output mapped to records. The module is wired by hand, not through the starter, so a missing
+  `OPENROUTER_API_KEY` disables the feature instead of failing startup. One attempt, 30-second timeout.
 - **Groundedness:** each match must quote both the profile and the job, and each gap must quote
   the job and must not quote the profile. `Groundedness` checks every quote against the exact text
   that was sent (case and whitespace are ignored, nothing else). Failing claims are dropped and
@@ -166,4 +166,4 @@ sharing the 30-second AI limit with the other assistants).
   `Match explanation: model=… promptTokens=… outputTokens=… latencyMs=… kept=… dropped=…`.
   A sample call used 702 input and 207 output tokens.
 
-`MatchExplanationLiveTests` calls the real API only with `-Dlive.gemini=true` and `GEMINI_API_KEY` set.
+`MatchExplanationLiveTests` calls the real API only with `-Dlive.ai=true` and `OPENROUTER_API_KEY` set.

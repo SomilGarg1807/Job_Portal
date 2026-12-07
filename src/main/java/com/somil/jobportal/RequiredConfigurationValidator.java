@@ -53,7 +53,7 @@ public class RequiredConfigurationValidator implements ApplicationContextInitial
 
     private static void warnAboutOptional(Environment environment) {
         Map<String, String> optional = new LinkedHashMap<>();
-        optional.put("GEMINI_API_KEY", "the AI assistant and resume comparison are disabled");
+        optional.put("OPENROUTER_API_KEY", "the AI assistant, resume comparison and match explanations are disabled");
         optional.put("REMEMBER_ME_KEY", "remember-me logins will not survive a restart");
         optional.forEach((name, consequence) -> {
             if (!hasText(resolve(environment, name))) {

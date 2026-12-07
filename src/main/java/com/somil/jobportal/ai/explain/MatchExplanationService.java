@@ -3,23 +3,29 @@ package com.somil.jobportal.ai.explain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
-import org.springframework.ai.google.genai.GoogleGenAiChatModel;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.ai.openai.api.ResponseFormat;
+import org.springframework.ai.retry.NonTransientAiException;
+import org.springframework.ai.retry.TransientAiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
 
-import com.google.genai.Client;
-import com.google.genai.errors.ApiException;
-import com.google.genai.types.HttpOptions;
 import com.somil.jobportal.ai.EmbeddingStrategy;
+import com.somil.jobportal.ai.OpenRouter;
 import com.somil.jobportal.ai.text.EmbeddingTexts;
 import com.somil.jobportal.entity.JobPostActivity;
 import com.somil.jobportal.entity.JobSeekerProfile;
@@ -36,6 +42,7 @@ import com.somil.jobportal.services.AiAssistantService.AssistantException;
 public class MatchExplanationService {
     private static final Logger log = LoggerFactory.getLogger(MatchExplanationService.class);
     static final int MAX_POINTS = 5;
+    private static final Pattern STATUS = Pattern.compile("(\\d{3}) ");
     private static final String INSTRUCTION = """
             You explain how a job seeker's profile relates to one job posting.
             Return "matches": requirements in the job that the profile shows evidence for, and
@@ -52,16 +59,23 @@ public class MatchExplanationService {
     private final String model;
 
     @Autowired
-    public MatchExplanationService(@Value("${GEMINI_API_KEY:}") String apiKey,
-                                   @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") String model) {
-        this(StringUtils.hasText(apiKey) ? ChatClient.create(GoogleGenAiChatModel.builder()
-                .genAiClient(Client.builder().apiKey(apiKey)
-                        .httpOptions(HttpOptions.builder().timeout(30_000).build()).build())
-                .defaultOptions(GoogleGenAiChatOptions.builder().model(model).temperature(0.2)
-                        .maxOutputTokens(1500).responseMimeType("application/json").build())
+    public MatchExplanationService(@Value("${OPENROUTER_API_KEY:}") String apiKey,
+                                   @Value("${OPENROUTER_MODEL:" + OpenRouter.DEFAULT_MODEL + "}") String model) {
+        this(StringUtils.hasText(apiKey) ? ChatClient.create(OpenAiChatModel.builder()
+                .openAiApi(OpenAiApi.builder().baseUrl(OpenRouter.BASE_URL).apiKey(apiKey)
+                        .restClientBuilder(RestClient.builder().requestFactory(timeouts())).build())
+                .defaultOptions(OpenAiChatOptions.builder().model(model).temperature(0.2).maxTokens(1500)
+                        .responseFormat(ResponseFormat.builder().type(ResponseFormat.Type.JSON_OBJECT).build()).build())
                 // One attempt: a person is waiting, and the session limit already spaces out retries.
                 .retryTemplate(RetryTemplate.builder().maxAttempts(1).build())
                 .build()) : null, model);
+    }
+
+    private static SimpleClientHttpRequestFactory timeouts() {
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5_000);
+        factory.setReadTimeout(30_000);
+        return factory;
     }
 
     MatchExplanationService(ChatClient chat, String model) {
@@ -134,8 +148,12 @@ public class MatchExplanationService {
 
     private static AssistantException providerError(RuntimeException ex) {
         int code = 0;
-        for (Throwable cause = ex; cause != null; cause = cause.getCause())
-            if (cause instanceof ApiException api) code = api.code();
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            // Spring AI reports a provider error as "<status> <reason> - <body>"; keep the status only.
+            Matcher status = STATUS.matcher(Objects.toString(cause.getMessage(), ""));
+            if ((cause instanceof NonTransientAiException || cause instanceof TransientAiException) && status.lookingAt())
+                code = Integer.parseInt(status.group(1));
+        }
         // Never expose provider payloads or credentials to the browser or logs.
         log.warn("Match explanation failed: {} (provider HTTP {})", ex.getClass().getSimpleName(), code == 0 ? "none" : code);
         if (code == 429) return new AssistantException(429, "The AI provider's quota is temporarily exhausted. Please try again later.");

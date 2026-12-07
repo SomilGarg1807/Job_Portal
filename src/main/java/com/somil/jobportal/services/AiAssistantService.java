@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import com.somil.jobportal.ai.OpenRouter;
+
 @Service
 public class AiAssistantService {
     private static final Logger LOGGER = LoggerFactory.getLogger(AiAssistantService.class);
@@ -27,15 +30,15 @@ public class AiAssistantService {
 
     @Autowired
     public AiAssistantService(RestClient.Builder builder,
-                              @Value("${GEMINI_API_KEY:}") String apiKey,
-                              @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") String model) {
+                              @Value("${OPENROUTER_API_KEY:}") String apiKey,
+                              @Value("${OPENROUTER_MODEL:" + OpenRouter.DEFAULT_MODEL + "}") String model) {
         this.apiKey = apiKey;
         this.model = model;
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
         factory.setReadTimeout(Duration.ofSeconds(30));
         this.client = builder.requestFactory(factory)
-                .baseUrl("https://generativelanguage.googleapis.com/v1beta").build();
+                .baseUrl(OpenRouter.BASE_URL + "/v1").build();
     }
 
     AiAssistantService(RestClient client, String apiKey, String model) {
@@ -78,30 +81,25 @@ public class AiAssistantService {
 
     private String generate(String context, String instruction) {
         Map<String, Object> body = Map.of(
-                "systemInstruction", Map.of("parts", List.of(Map.of("text", instruction))),
-                "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", context)))),
-                "generationConfig", Map.of("maxOutputTokens", 1200, "temperature", 0.5));
+                "model", model,
+                "messages", List.of(Map.of("role", "system", "content", instruction), Map.of("role", "user", "content", context)),
+                "max_tokens", 1200, "temperature", 0.5);
         try {
-            JsonNode response = client.post().uri("/models/{model}:generateContent", model)
-                    .header("x-goog-api-key", apiKey).contentType(MediaType.APPLICATION_JSON)
+            JsonNode response = client.post().uri("/chat/completions")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey).contentType(MediaType.APPLICATION_JSON)
                     .body(body).retrieve().body(JsonNode.class);
-            StringBuilder text = new StringBuilder();
+            String text = "";
             if (response != null) {
-                JsonNode candidate = response.path("candidates").path(0);
-                String finishReason = candidate.path("finishReason").asText();
-                if (!"STOP".equals(finishReason)) {
+                JsonNode choice = response.path("choices").path(0);
+                if (!"stop".equals(choice.path("finish_reason").asText())) {
                     throw new AssistantException(502, "The assistant could not finish a usable draft. Try a shorter, more specific request.");
                 }
-                for (JsonNode part : candidate.path("content").path("parts")) {
-                    if (!part.path("thought").asBoolean(false) && part.hasNonNull("text")) {
-                        text.append(part.get("text").asText());
-                    }
-                }
+                text = choice.path("message").path("content").asText("");
             }
-            if (text.toString().isBlank()) {
+            if (text.isBlank()) {
                 throw new AssistantException(502, "No draft was returned. Try describing the role more clearly.");
             }
-            return text.toString().trim();
+            return text.trim();
         } catch (RestClientResponseException ex) {
             // Status and the provider's error code only: the body can echo the user's text.
             LOGGER.warn("AI provider returned HTTP {} ({}) for model {}", ex.getStatusCode().value(), errorCode(ex), model);
@@ -119,7 +117,7 @@ public class AiAssistantService {
 
     private static String errorCode(RestClientResponseException ex) {
         try {
-            return new ObjectMapper().readTree(ex.getResponseBodyAsString()).path("error").path("status").asText("unknown");
+            return new ObjectMapper().readTree(ex.getResponseBodyAsString()).path("error").path("code").asText("unknown");
         } catch (Exception unreadable) {
             return "unknown";
         }

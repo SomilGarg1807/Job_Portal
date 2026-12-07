@@ -12,11 +12,11 @@ import com.somil.jobportal.entity.JobPostActivity;
 import com.somil.jobportal.entity.JobSeekerProfile;
 import com.somil.jobportal.entity.Skills;
 
-/** Calls the real Gemini API. Opt in with -Dlive.gemini=true and GEMINI_API_KEY set; CI never runs it. */
+/** Calls the real model through OpenRouter. Opt in with -Dlive.ai=true and OPENROUTER_API_KEY set; CI never runs it. */
 class MatchExplanationLiveTests {
     @Test void realModelQuotesSurviveVerification() {
-        String key = System.getenv("GEMINI_API_KEY");
-        assumeTrue(Boolean.getBoolean("live.gemini") && key != null && !key.isBlank(), "live Gemini test not enabled");
+        String key = System.getenv("OPENROUTER_API_KEY");
+        assumeTrue(Boolean.getBoolean("live.ai") && key != null && !key.isBlank(), "live AI test not enabled");
         var profile = new JobSeekerProfile();
         profile.setProfessionalHeadline("Backend developer building payment APIs");
         profile.setDesiredJobTitle("Java Backend Engineer");
@@ -28,7 +28,7 @@ class MatchExplanationLiveTests {
         job.setDescriptionOfJob("<p>Design and build Spring Boot microservices for our billing platform.</p>"
                 + "<h3>Requirements</h3><ul><li>Strong Java and Spring Boot</li><li>Experience with Kafka event streaming</li>"
                 + "<li>Hands-on Kubernetes and AWS</li><li>SQL databases such as PostgreSQL</li></ul>");
-        var service = new MatchExplanationService(key, System.getenv().getOrDefault("GEMINI_MODEL", "gemini-3.5-flash-lite"));
+        var service = new MatchExplanationService(key, System.getenv().getOrDefault("OPENROUTER_MODEL", com.somil.jobportal.ai.OpenRouter.DEFAULT_MODEL));
         var result = service.explain(profile, job);
         System.out.println("LIVE RESULT " + result);
         assertThat(result.matches()).isNotEmpty();

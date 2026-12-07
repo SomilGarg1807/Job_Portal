@@ -20,7 +20,7 @@ Resend is used when Gmail variables are incomplete or a Gmail token/send request
 
 1. Create a [Resend](https://resend.com) account and [verify a domain you own](https://resend.com/docs/dashboard/domains/introduction) by adding its DNS records. A Gmail address or the shared `onrender.com` domain cannot be your verified sender domain.
 2. Create a sending API key. In Render -> your service -> Environment, add `RESEND_API_KEY`.
-3. Add `EMAIL_FROM`, for example `HotDevJobs <verify@your-domain.com>`, using the verified domain. Keep `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `GEMINI_API_KEY`, and optional `GEMINI_MODEL`.
+3. Add `EMAIL_FROM`, for example `HotDevJobs <verify@your-domain.com>`, using the verified domain. Keep `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENROUTER_API_KEY`, and optional `OPENROUTER_MODEL`.
 4. Save and redeploy. Register a test account, confirm the code arrives, verify it, and sign in. Automated tests mock email delivery and do not verify the live sender.
 
 Delivery uses HTTPS APIs, since [Render free services block SMTP ports](https://render.com/docs/free). No SMTP password is needed. Missing settings or delivery failure prevent new registration and show an error; existing users can still sign in. `/health` does not check email delivery. Check sending quotas in the provider dashboard.
@@ -63,20 +63,20 @@ The dashboard now includes two AI workflows:
 - Job seekers: enter a target role and skills to generate interview questions and a practice plan.
 - Recruiters: enter a role and requirements to generate a job-description draft, then review and copy it into the existing job-posting form.
 
-Create a key in [Google AI Studio](https://aistudio.google.com/apikey). Google's [pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists a free tier for Gemini 3.5 Flash-Lite; quotas and model availability vary by project and may change. Check your project's active limits in AI Studio. Free usage is limited, not unlimited. A project with billing enabled can incur charges.
+Create a key at [OpenRouter](https://openrouter.ai/settings/keys) and give it a spending limit. Requests go through OpenRouter rather than straight to Google, because the Gemini API's free tier rejected calls from the Render server with `400 FAILED_PRECONDITION`.
 
 Set the following in your IDE's run configuration, Windows environment variables, or Render's secret environment variables, then restart the application:
 
 ```text
-GEMINI_API_KEY=your-key
-GEMINI_MODEL=gemini-3.5-flash-lite
+OPENROUTER_API_KEY=your-key
+OPENROUTER_MODEL=openai/gpt-4.1-mini
 ```
 
-`GEMINI_MODEL` is optional and defaults to the model above. Never put the key in HTML, JavaScript, Git, or screenshots. See Google's [key setup guide](https://ai.google.dev/gemini-api/docs/api-key).
+`OPENROUTER_MODEL` is optional and defaults to the model above; any ID from [openrouter.ai/models](https://openrouter.ai/models) works. Match explanations need a model that supports JSON output. Never put the key in HTML, JavaScript, Git, or screenshots.
 
-The browser calls the authenticated Spring endpoint `POST /api/ai/assist`; the backend calls Gemini's [generateContent API](https://ai.google.dev/api/generate-content). The server selects the task from the signed-in user's role. Requests require explicit consent, contain at most 3,000 characters, and are limited to one request per 30 seconds per session. Connection/read timeouts and output limits keep requests bounded. The UI handles missing configuration, quota errors and failed requests, and renders responses as plain text.
+The browser calls the authenticated Spring endpoint `POST /api/ai/assist`; the backend calls OpenRouter's [chat completions API](https://openrouter.ai/docs/api-reference/chat-completion). The server selects the task from the signed-in user's role. Requests require explicit consent, contain at most 3,000 characters, and are limited to one request per 30 seconds per session. Connection/read timeouts and output limits keep requests bounded. The UI handles missing configuration, quota errors and failed requests, and renders responses as plain text.
 
-Only text deliberately entered into the assistant is sent. Profiles, resumes, applications and database records are not automatically shared. Google's pricing table states that free-tier content may be used to improve its products: use non-sensitive sample role descriptions when experimenting. AI output is a draft for human review, and is never automatically published or used to rank applicants.
+Only text deliberately entered into the assistant is sent. Profiles, resumes, applications and database records are not automatically shared. Check the data policies in your OpenRouter privacy settings, since they decide which providers may receive this text. AI output is a draft for human review, and is never automatically published or used to rank applicants.
 
 Without a key, all other portal features work and the assistant explains that it has not been configured. Live provider calls require your own key; automated tests mock the provider. Before a larger public rollout, add account-level quotas backed by a shared store (the current session limit resets on a new session), and choose a provider/data policy suitable for your users.
 
@@ -147,7 +147,7 @@ Profile photos and resumes are stored in the database (`stored_file` table), not
 - `/applications/{id}` is visible only to the applicant and posting recruiter. Only the posting recruiter can change status or private notes. Returning to an earlier status is allowed to correct a decision; history is retained. A revision check under a database row lock prevents stale submissions overwriting changes.
 - Existing application rows with a null status display as Applied. Hibernate schema update adds nullable status, recruiter notes and workflow revision fields, plus the application status event table. Initial timeline entries use the existing application date.
 - Resume/profile access is limited to the candidate and recruiters whose jobs they applied to, including direct candidate-file URLs.
-- `/resume-comparison/{jobId}` is candidate-only. Text PDFs up to 3 MB and 10 pages can be extracted from the profile resume. Scanned, encrypted, missing or unsupported files fall back to manual text entry. Candidates must review and consent before text is sent to Gemini; extracted and generated text is not persisted by this feature.
-- Comparison shares the 30-second AI cooldown and existing `GEMINI_API_KEY`/`GEMINI_MODEL` configuration. No additional environment variables are required. Provider calls are mocked in automated tests.
+- `/resume-comparison/{jobId}` is candidate-only. Text PDFs up to 3 MB and 10 pages can be extracted from the profile resume. Scanned, encrypted, missing or unsupported files fall back to manual text entry. Candidates must review and consent before text is sent to the AI provider; extracted and generated text is not persisted by this feature.
+- Comparison shares the 30-second AI cooldown and existing `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` configuration. No additional environment variables are required. Provider calls are mocked in automated tests.
 
 Email delivery remains unchanged. `spring-boot-starter-mail` provides an SMTP client, not an email delivery service. Render free web services block outbound ports 25, 465 and 587, so Gmail SMTP is unavailable there. The existing HTTPS mail integration avoids those ports. Sending specifically as a Gmail account through HTTPS requires a separate Gmail API OAuth setup.

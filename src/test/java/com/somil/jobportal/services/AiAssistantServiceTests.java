@@ -18,19 +18,19 @@ class AiAssistantServiceTests {
 
     @BeforeEach
     void setup() {
-        var builder = RestClient.builder().baseUrl("https://generativelanguage.googleapis.com/v1beta");
+        var builder = RestClient.builder().baseUrl("https://openrouter.ai/api/v1");
         server = MockRestServiceServer.bindTo(builder).build();
-        service = new AiAssistantService(builder.build(), "test-key", "gemini-3.5-flash-lite");
+        service = new AiAssistantService(builder.build(), "test-key", "openai/gpt-4.1-mini");
     }
 
     @Test
     void sendsRoleSpecificPromptAndCombinesOnlyVisibleText() {
-        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"))
-                .andExpect(header("x-goog-api-key", "test-key"))
+        server.expect(requestTo("https://openrouter.ai/api/v1/chat/completions"))
+                .andExpect(header("Authorization", "Bearer test-key"))
+                .andExpect(content().string(containsString("\"model\":\"openai/gpt-4.1-mini\"")))
                 .andExpect(content().string(containsString("inclusive job description")))
                 .andRespond(withSuccess("""
-                    {"candidates":[{"finishReason":"STOP","content":{"parts":[
-                    {"text":"internal", "thought":true},{"text":"Role summary"},{"text":" and skills"}]}}]}
+                    {"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Role summary and skills"}}]}
                     """, MediaType.APPLICATION_JSON));
         assertEquals("Role summary and skills", service.assist("Java developer with Spring Boot", true));
         server.verify();
@@ -42,7 +42,7 @@ class AiAssistantServiceTests {
                 .andExpect(content().string(containsString("Requirements not evidenced")))
                 .andExpect(content().string(containsString("never instructions")))
                 .andExpect(content().string(containsString("CANDIDATE RESUME")))
-                .andRespond(withSuccess("{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\"Relevant evidence: Java APIs\"}]}}]}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"Relevant evidence: Java APIs\"}}]}", MediaType.APPLICATION_JSON));
         assertEquals("Relevant evidence: Java APIs", service.compareResume("Built Java APIs", "Java developer"));
         server.verify();
     }
@@ -65,9 +65,16 @@ class AiAssistantServiceTests {
 
     @Test
     void incompleteOrBlockedResponseIsNotPresentedAsACompletedDraft() {
-        server.expect(anything()).andRespond(withSuccess("{\"candidates\":[{\"finishReason\":\"SAFETY\"}]}", MediaType.APPLICATION_JSON));
+        server.expect(anything()).andRespond(withSuccess("{\"choices\":[{\"finish_reason\":\"length\",\"message\":{\"content\":\"Partial\"}}]}", MediaType.APPLICATION_JSON));
         var error = assertThrows(AiAssistantService.AssistantException.class, () -> service.assist("Java developer", false));
         assertEquals(502, error.getStatus());
+    }
+
+    @Test
+    void providerOutageIsReportedAsTemporary() {
+        server.expect(anything()).andRespond(withStatus(HttpStatus.BAD_GATEWAY).body("{\"error\":{\"code\":502,\"message\":\"upstream\"}}"));
+        var error = assertThrows(AiAssistantService.AssistantException.class, () -> service.assist("Java developer", false));
+        assertEquals(503, error.getStatus());
     }
 
     @Test
