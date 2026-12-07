@@ -65,7 +65,7 @@ public class ResumeComparisonController {
         if (!consent || resume.trim().length() < 50 || resume.length() > 12000)
             throw new AssistantException(400, "Enter 50-12,000 characters and agree to send the reviewed text to our AI provider.");
         var job = jobs.getOne(id);
-        if (!ai.isConfigured()) throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY.");
+        if (!ai.isConfigured()) throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         String requirements = "Role: " + job.getJobTitle() + "\nExperience: " + job.getExperienceLabel()
                 + "\n" + JobContent.plainText(Objects.toString(job.getDescriptionOfJob(), ""));
         requirements = requirements.substring(0, Math.min(requirements.length(), 16000));
@@ -80,7 +80,7 @@ public class ResumeComparisonController {
         var profile = seeker(); response.setHeader("Cache-Control", "no-store");
         if (!consent) throw new AssistantException(400, "Agree to send your profile summary and this job to our AI provider.");
         var job = jobs.getOne(id);
-        if (!explanations.isConfigured()) throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY.");
+        if (!explanations.isConfigured()) throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         throttle(session);
         return explanations.explain(profile, job);
     }

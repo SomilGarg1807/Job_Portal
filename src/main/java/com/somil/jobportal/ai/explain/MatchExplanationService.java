@@ -73,7 +73,7 @@ public class MatchExplanationService {
 
     public Explanation explain(JobSeekerProfile profile, JobPostActivity job) {
         if (!isConfigured())
-            throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY.");
+            throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         String profileText = EmbeddingTexts.candidate(EmbeddingStrategy.CANDIDATE_PROFILE_V1, profile, 4000);
         if (profileText.isBlank())
             throw new AssistantException(400, "Add a headline, desired role or skills to your profile first.");

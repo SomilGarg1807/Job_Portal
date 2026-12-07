@@ -248,7 +248,7 @@ class DashboardTests {
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/api/ai/assist").header("X-Requested-With", "HotDevJobs")
                         .contentType(MediaType.APPLICATION_JSON).content(request(true)))
-                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.message", containsString("GEMINI_API_KEY")));
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.message", containsString("not set up yet")));
         verify(assistant, never()).assist(anyString(), anyBoolean());
     }
 
