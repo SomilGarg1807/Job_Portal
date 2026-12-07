@@ -36,7 +36,7 @@ public class AiAssistantController {
             throw new AssistantException(403, "Sign in with a recruiter or job seeker account to use the assistant.");
         }
         if (!assistant.isConfigured()) {
-            throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY on the server.");
+            throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         }
         // Bound provider usage per session, without an unbounded in-memory user map.
         synchronized (session) {
