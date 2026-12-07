@@ -62,7 +62,7 @@ public class AiAssistantController {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> validationError() {
-        return ResponseEntity.badRequest().body(Map.of("message", "Enter 10–3,000 characters and agree to send this text to Gemini."));
+        return ResponseEntity.badRequest().body(Map.of("message", "Enter 10–3,000 characters and agree to send this text to our AI provider."));
     }
 
     public record AssistantRequest(@NotBlank @Size(min = 10, max = 3000) String context,

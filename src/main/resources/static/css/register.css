@@ -272,7 +272,7 @@ body.register-page {
     top: 50%;
     left: 17px;
     z-index: 1;
-    color: #98a2b3;
+    color: #5b6a7c;
     font-size: 15px;
     transform: translateY(-50%);
     pointer-events: none;
@@ -293,7 +293,7 @@ body.register-page {
 }
 
 .input-wrap input::placeholder {
-    color: #a7afbd;
+    color: #5e6d7f;
 }
 
 .input-wrap input:focus,
@@ -310,8 +310,8 @@ body.register-page {
 .form-field small {
     display: block;
     margin-top: 7px;
-    color: #8a94a6;
-    font-size: 11px;
+    color: #5b6a7c;
+    font-size: 12px;
 }
 
 .password-wrap input {
@@ -329,7 +329,7 @@ body.register-page {
     place-items: center;
     border: 0;
     border-radius: 9px;
-    color: #7b8494;
+    color: #5b6a7c;
     background: transparent;
     transform: translateY(-50%);
     cursor: pointer;
@@ -349,8 +349,8 @@ body.register-page {
     position: absolute;
     top: 50%;
     right: 18px;
-    color: #98a2b3;
-    font-size: 11px;
+    color: #5b6a7c;
+    font-size: 12px;
     transform: translateY(-50%);
     pointer-events: none;
 }
@@ -395,8 +395,8 @@ body.register-page {
 
 .terms-copy {
     margin: 17px auto 0;
-    color: #98a2b3;
-    font-size: 11px;
+    color: #5b6a7c;
+    font-size: 12px;
     line-height: 1.5;
     text-align: center;
 }

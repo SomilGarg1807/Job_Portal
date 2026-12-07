@@ -11,13 +11,14 @@
     <script defer th:src="@{/js/ai-assistant.js}"></script>
     <script defer th:src="@{/js/match-explanation.js}"></script>
     <link rel="stylesheet" th:href="@{/css/portal-controls.css}">
+    <link rel="stylesheet" th:href="@{/css/portal-header.css}">
     <script defer th:src="@{/js/portal-controls.js}"></script>
 </head>
 <body class="job-workspace">
 <a class="skip-link" href="#main">Skip to content</a>
 <th:block th:unless="${guest}"><header th:replace="~{fragments/portal :: header('details')}"></header></th:block>
-<header class="workspace-header" th:if="${guest}">
-    <a class="brand" th:href="@{/}">hotdevjobs<span class="accent">.</span></a>
+<header class="workspace-header guest-header" th:if="${guest}">
+    <a class="brand" th:href="@{/}"><span class="brand-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span><span>hotdevjobs<span class="accent">.</span></span></a>
     <nav aria-label="Main navigation"><a th:href="@{/global-search/}">Browse jobs</a><a th:href="@{/login}">Sign in</a><a th:href="@{/register}">Create account</a></nav>
 </header>
 <main id="main" class="workspace-main">
@@ -29,9 +30,9 @@
     </section>
     <div class="detail-grid">
         <div class="detail-main">
-            <section class="detail-tip" th:if="${!guest and !recruiter}"><div><h3>Bring your experience into focus.</h3><p>Find relevant evidence and preparation topics for this role.</p><a class="text-link" th:href="@{/resume-comparison/{id}(id=${jobDetails.jobPostId})}">Compare my resume with AI &rarr;</a><br><a class="text-link" th:if="${alreadyApplied}" th:href="@{/applications}">Track my application &rarr;</a></div></section>
-            <section class="match-card" th:if="${!guest and !recruiter}"><h3>Why does this role fit me?</h3><p>Compares your profile summary with this job. Each point quotes both, and points whose quotes can't be found are removed.</p><form id="match-form" method="post" th:action="@{/resume-comparison/{id}/match(id=${jobDetails.jobPostId})}"><label class="match-consent"><input type="checkbox" name="consent" value="true" required> Send my headline, desired role, experience, work preferences and skills, plus this job, to Google Gemini. My name, contact details, pay and resume are not sent.</label><button class="button secondary" type="submit">Explain the match</button></form><p id="match-status" class="match-status" role="status" aria-live="polite"></p><div id="match-result" hidden></div></section>
             <section class="description-card"><div class="section-heading"><h2>About the opportunity</h2><span class="muted" th:text="${jobDetails.postedDate != null ? 'Posted ' + #dates.format(jobDetails.postedDate,'dd MMM yyyy') : ''}"></span></div><div class="job-description" th:utext="${safeDescription}"></div></section>
+            <section class="match-card" th:if="${!guest and !recruiter}"><h3>Why does this role fit me?</h3><p>Compares your profile summary with this job. Each point quotes both, and points whose quotes can't be found are removed.</p><form id="match-form" method="post" th:action="@{/resume-comparison/{id}/match(id=${jobDetails.jobPostId})}"><label class="match-consent"><input type="checkbox" name="consent" value="true" required> Send my headline, desired role, experience, work preferences and skills, plus this job, to our third-party AI provider. My name, contact details, pay and resume are not sent.</label><button class="button secondary" type="submit">Explain the match</button></form><p id="match-status" class="match-status" role="status" aria-live="polite"></p><div id="match-result" hidden></div></section>
+            <section class="detail-tip" th:if="${!guest and !recruiter}"><div><h3>Bring your experience into focus.</h3><p>Find relevant evidence and preparation topics for this role.</p><a class="text-link" th:href="@{/resume-comparison/{id}(id=${jobDetails.jobPostId})}">Compare my resume with AI &rarr;</a><br><a class="text-link" th:if="${alreadyApplied}" th:href="@{/applications}">Track my application &rarr;</a></div></section>
             <section class="applicants-card" th:if="${owner}"><div class="section-heading"><div><p class="eyebrow">YOUR HIRING PIPELINE</p><h2>Applicants</h2><a class="text-link" th:href="@{/recruiter/candidates(jobId=${jobDetails.jobPostId})}">Open candidate board &rarr;</a></div><span class="result-count" th:text="${#lists.size(applyList) + ' applications'}"></span></div><p class="muted">Open a candidate's profile to review their skills and experience.</p><div class="applicant-row" th:each="applicant : ${applyList}" th:if="${applicant.userId != null}"><span class="applicant-initial" aria-hidden="true" th:text="${#strings.isEmpty(applicant.userId.firstName) ? 'U' : #strings.toUpperCase(#strings.substring(applicant.userId.firstName,0,1))}"></span><div><a th:href="@{/applications/{id}/candidate(id=${applicant.id})}" th:text="${#strings.isEmpty(applicant.userId.firstName) ? 'Candidate' : applicant.userId.firstName + ' ' + (applicant.userId.lastName ?: '')}"></a><p th:text="${applicant.applyDate != null ? 'Applied ' + #dates.format(applicant.applyDate,'dd MMM yyyy') : 'Application received'}"></p></div><a class="text-link" th:href="@{/applications/{id}/candidate(id=${applicant.id})}">View profile <span aria-hidden="true">↗</span></a></div><div th:if="${#lists.isEmpty(applyList)}" class="applicants-empty"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i><h3>Your next teammate could be on their way.</h3><p>Applications will appear here as candidates apply.</p></div></section>
             <section class="detail-tip"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i><div><h3 th:text="${recruiter ? 'A clear role attracts the right conversations.' : 'Make your application count.'}"></h3><p th:text="${recruiter ? 'Keep your responsibilities and requirements current, and review each candidate on their relevant experience.' : 'Update your profile and resume before applying. Focus on the skills and projects that are relevant to this role.'}"></p></div></section>
         </div>
@@ -49,6 +50,10 @@
             </section>
 <th:block th:unless="${guest}">            <section th:replace="~{fragments/portal :: assistant(${recruiter ? 'Make your role shine.' : 'Walk into the interview ready.'}, ${recruiter ? 'Use this role as a starting point for a clearer description. Review your draft before editing a post.' : 'Practise questions tailored to this role. Add relevant skills below for a more focused plan.'}, ${recruiter ? 'Draft a job description' : 'Create a practice plan'}, false)}"></section></th:block>
         </aside>
+    </div>
+    <div class="mobile-apply" th:if="${guest or (!recruiter and !alreadyApplied)}">
+        <a th:if="${guest}" class="button primary" th:href="@{/login}">Sign in to apply</a>
+        <form th:unless="${guest}" th:action="@{/job-details/apply/{id}(id=${jobDetails.jobPostId})}" method="post"><button class="button primary" type="submit">Apply for this role</button></form>
     </div>
     <footer class="page-footer"><span>hotdevjobs<span class="accent">.</span></span><span>Good work. Great possibilities.</span></footer>
 </main>

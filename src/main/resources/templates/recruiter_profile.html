@@ -8,20 +8,12 @@
     <link rel="stylesheet" type="text/css" th:href="@{/webjars/font-awesome/css/all.css}"/>
     <link rel="stylesheet" type="text/css" th:href="@{/css/profile.css}"/>
     <link rel="stylesheet" th:href="@{/css/portal-controls.css}">
+    <link rel="stylesheet" th:href="@{/css/portal-header.css}">
     <script defer th:src="@{/js/portal-controls.js}"></script>
     <script defer th:src="@{/js/profile-sections.js}"></script>
 </head>
 <body class="profile-page">
-<header class="profile-header">
-    <a class="profile-brand" th:href="@{/dashboard/}">
-        <span class="brand-mark"><i class="fa-solid fa-briefcase"></i></span>
-        <span>hotdevjobs<em>.com</em></span>
-    </a>
-    <nav>
-        <a th:href="@{/dashboard/}"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
-        <a class="logout-link" th:href="@{/logout}">Sign out</a>
-    </nav>
-</header>
+<header th:replace="~{fragments/portal :: header('profile')}"></header>
 
 <main class="profile-layout">
     <aside class="profile-aside">

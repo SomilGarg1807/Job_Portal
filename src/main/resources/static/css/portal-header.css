@@ -1,0 +1,44 @@
+/* The one header for signed-in pages. Self-contained, because the profile and search pages load other stylesheets. */
+.workspace-header { --ph-ink: #10263d; --ph-muted: #5b6a7c; --ph-line: #e4e9ef; --ph-accent: #e95e32; --ph-accent-text: #b4461f;
+    min-height: 72px; padding: 14px max(24px, calc((100% - 1240px) / 2)); display: flex; align-items: center; gap: 28px;
+    background: #fff; border-bottom: 1px solid var(--ph-line); color: var(--ph-ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+.workspace-header [hidden] { display: none !important; }
+.workspace-header a { color: inherit; text-decoration: none; }
+.workspace-header .brand { display: flex; align-items: center; gap: 10px; padding: 0; font-size: 22px; font-weight: 800; letter-spacing: -1px; white-space: nowrap; }
+.workspace-header .brand-icon { display: grid; place-items: center; width: 34px; height: 36px; border-radius: 10px; background: var(--ph-accent); color: #fff; font-size: 16px; transform: rotate(-5deg); }
+.workspace-header .accent { color: var(--ph-accent); }
+.workspace-header nav { display: flex; align-items: center; gap: 24px; margin-right: auto; }
+.workspace-header.guest-header nav { margin: 0 0 0 auto; }
+.workspace-header nav a { padding: 8px 0; border-bottom: 2px solid transparent; color: var(--ph-muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.workspace-header nav a:hover { color: var(--ph-ink); }
+.workspace-header nav a.current { color: var(--ph-accent-text); border-bottom-color: var(--ph-accent); }
+.header-end { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.workspace-header .account { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.workspace-header .role-label { padding: 4px 9px; border-radius: 6px; background: #f1f5f9; color: var(--ph-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.workspace-header .avatar-container { display: inline-flex; flex-shrink: 0; }
+.workspace-header .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #ffe7d9; color: #a3401d; font-weight: 700; }
+.workspace-header .account-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.header-signout { margin: 0; }
+.header-signout button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 12px; border: 1px solid var(--ph-line); border-radius: 8px; background: #fff; color: var(--ph-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.header-signout button:hover { background: #f5f7fa; }
+.workspace-header a:focus-visible, .header-signout button:focus-visible { outline: 3px solid var(--ph-accent); outline-offset: 3px; }
+@media (max-width: 900px) {
+    .workspace-header { gap: 20px; }
+    .workspace-header nav { gap: 18px; }
+    .workspace-header .role-label { display: none; }
+}
+@media (max-width: 760px) {
+    .workspace-header { flex-wrap: wrap; gap: 10px 16px; padding: 12px 16px 0; }
+    .header-end { margin-left: auto; gap: 10px; }
+    .workspace-header nav, .workspace-header.guest-header nav { order: 3; width: 100%; margin: 0; gap: 20px; overflow-x: auto; border-top: 1px solid var(--ph-line); }
+    .workspace-header nav a { padding: 10px 0; }
+    .workspace-header .brand { font-size: 19px; }
+    .workspace-header .brand-icon { width: 30px; height: 32px; font-size: 14px; }
+    .workspace-header .account-name { max-width: 110px; }
+    .header-signout button { padding: 7px 10px; }
+    .header-signout span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
+@media (max-width: 420px) {
+    .workspace-header .account-name { display: none; }
+}

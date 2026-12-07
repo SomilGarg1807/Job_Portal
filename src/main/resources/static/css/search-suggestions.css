@@ -4,8 +4,8 @@
 .suggestion-panel[hidden] { display:none; }
 .suggestion-panel [role=option] { padding:10px; border-radius:7px; cursor:pointer; display:flex; flex-direction:column; gap:3px; }
 .suggestion-panel [role=option]:hover,.suggestion-panel [aria-selected=true] { background:#edf3f7; }
-.suggestion-panel small { display:block; color:#64748b; font-size:11px; padding:4px; }
-.suggestion-status { padding:8px; font-size:11px; color:#64748b; }
+.suggestion-panel small { display:block; color:#64748b; font-size:12px; padding:4px; }
+.suggestion-status { padding:8px; font-size:12px; color:#64748b; }
 .filter-panel>summary { padding:0 0 18px; color:#152a40; cursor:pointer; font-weight:800; }
 .filter-count { font-size:.78rem; font-weight:600; }
 .experience-filter,.filter-grid .experience-filter{display:grid;gap:8px;margin:0 0 20px;font-size:12px;font-weight:700;color:#40566d;align-content:start}

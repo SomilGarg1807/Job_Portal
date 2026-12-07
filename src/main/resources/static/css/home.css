@@ -39,7 +39,7 @@ body.home-page { min-height:100vh; margin:0; overflow-x:hidden; color:var(--whit
 .home-search-form button:hover { transform:translateY(-1px); }
 .home-search-form button i { margin-left:8px; }
 .popular-searches { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-top:22px; font-size:.8rem; }
-.popular-searches span { color:#7c8998; }
+.popular-searches span { color:#5b6a7c; }
 .popular-searches a { padding:6px 10px; border-radius:8px; color:#36506c; background:#eef3f7; font-weight:700; text-decoration:none; }
 .home-footer { display:flex; justify-content:space-between; padding:18px 0 28px; color:#869bb0; font-size:.8rem; }
 @media (max-width:900px) { .home-main{grid-template-columns:1fr;padding-top:48px}.hero-copy{text-align:center}.hero-copy>p{margin-inline:auto}.audience-pills{justify-content:center} }

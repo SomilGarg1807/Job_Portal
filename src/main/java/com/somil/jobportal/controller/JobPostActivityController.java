@@ -264,6 +264,10 @@ public class JobPostActivityController {
                                @RequestParam(defaultValue = "1") int page,
                                @RequestParam(defaultValue = "") String experience) {
 
+        Object currentUserProfile = usersService.getCurrentUserProfile();
+        model.addAttribute("user", currentUserProfile);
+        model.addAttribute("recruiter", currentUserProfile instanceof RecruiterProfile);
+
         model.addAttribute("partTime", Objects.equals(partTime, "Part-Time"));
         model.addAttribute("fullTime", isFullTime(fullTime));
         model.addAttribute("freelance", Objects.equals(freelance, "Freelance"));

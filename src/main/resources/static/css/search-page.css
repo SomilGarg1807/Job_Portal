@@ -16,7 +16,7 @@ a { text-decoration:none; }
 .authenticated-user { display:flex; align-items:center; gap:8px; padding:10px 12px; color:#fff!important; border-radius:9px; background:rgba(255,255,255,.08); font-size:.86rem; font-weight:700; }
 .authenticated-user:hover { color:#fff!important; background:rgba(255,255,255,.13); }
 .search-hero { padding:54px max(24px,calc((100% - 1180px)/2)) 62px; color:#fff; background:linear-gradient(115deg,var(--blue),#124777); }
-.search-hero-copy>span,.filter-heading span,.results-heading>div>span { color:#ffad94; font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.search-hero-copy>span,.filter-heading span,.results-heading>div>span { color:#ffad94; font-size:.75rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
 .search-hero h1 { margin:7px 0 8px; font-size:clamp(2rem,4vw,3.2rem); font-weight:800; letter-spacing:-.04em; }
 .search-hero p { margin:0 0 27px; color:#bed0df; }
 .results-search { display:grid; grid-template-columns:1fr 1fr auto; gap:10px; padding:10px; border-radius:16px; background:#fff; box-shadow:0 18px 40px rgba(2,20,38,.18); }
@@ -45,14 +45,14 @@ a { text-decoration:none; }
 .job-card:hover { transform:translateY(-2px); color:inherit; border-color:#ffc0ac; box-shadow:0 12px 28px rgba(21,43,67,.09); }
 .company-mark { width:48px; height:48px; display:grid; place-items:center; border-radius:13px; color:var(--orange); background:#fff0eb; }
 .job-card-body,.job-card-side { display:flex; flex-direction:column; }
-.company-name { margin-bottom:4px; color:#718194; font-size:.74rem; font-weight:700; }
+.company-name { margin-bottom:4px; color:#5b6a7c; font-size:.75rem; font-weight:700; }
 .job-card-body strong { color:var(--ink); font-size:1rem; }
-.job-meta { display:flex; flex-wrap:wrap; gap:13px; margin-top:9px; color:#718194; font-size:.74rem; }
+.job-meta { display:flex; flex-wrap:wrap; gap:13px; margin-top:9px; color:#5b6a7c; font-size:.75rem; }
 .job-meta>span { display:flex; align-items:center; gap:6px; }
 .job-meta i { color:#9aa8b6; }
 .job-card-side { min-width:125px; align-items:flex-end; gap:6px; text-align:right; }
 .salary { color:#234e72; font-size:.82rem; font-weight:800; }
-.posted-date { color:#8a98a6; font-size:.7rem; }
+.posted-date { color:#5b6a7c; font-size:.75rem; }
 .view-role { margin-top:3px; color:var(--orange-dark); font-size:.76rem; font-weight:800; }
 .view-role i { margin-left:5px; }
 .empty-results { padding:60px 20px; text-align:center; }
