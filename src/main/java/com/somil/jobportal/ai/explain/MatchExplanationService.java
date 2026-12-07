@@ -133,11 +133,13 @@ public class MatchExplanationService {
     }
 
     private static AssistantException providerError(RuntimeException ex) {
+        int code = 0;
         for (Throwable cause = ex; cause != null; cause = cause.getCause())
-            if (cause instanceof ApiException api && api.code() == 429)
-                return new AssistantException(429, "The AI provider's quota is temporarily exhausted. Please try again later.");
+            if (cause instanceof ApiException api) code = api.code();
         // Never expose provider payloads or credentials to the browser or logs.
-        log.warn("Match explanation failed: {}", ex.getClass().getSimpleName());
+        log.warn("Match explanation failed: {} (provider HTTP {})", ex.getClass().getSimpleName(), code == 0 ? "none" : code);
+        if (code == 429) return new AssistantException(429, "The AI provider's quota is temporarily exhausted. Please try again later.");
+        if (code >= 500) return new AssistantException(503, "The AI provider is busy right now. Please try again in a minute.");
         return new AssistantException(502, "The AI provider is unavailable. Please try again later.");
     }
 

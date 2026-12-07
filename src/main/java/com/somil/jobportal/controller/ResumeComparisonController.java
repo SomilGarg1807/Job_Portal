@@ -63,7 +63,7 @@ public class ResumeComparisonController {
                                       HttpSession session, HttpServletResponse response) {
         seeker(); response.setHeader("Cache-Control", "no-store");
         if (!consent || resume.trim().length() < 50 || resume.length() > 12000)
-            throw new AssistantException(400, "Enter 50-12,000 characters and agree to send the reviewed text to Gemini.");
+            throw new AssistantException(400, "Enter 50-12,000 characters and agree to send the reviewed text to our AI provider.");
         var job = jobs.getOne(id);
         if (!ai.isConfigured()) throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY.");
         String requirements = "Role: " + job.getJobTitle() + "\nExperience: " + job.getExperienceLabel()
@@ -78,7 +78,7 @@ public class ResumeComparisonController {
                                                            @RequestParam(defaultValue = "false") boolean consent,
                                                            HttpSession session, HttpServletResponse response) {
         var profile = seeker(); response.setHeader("Cache-Control", "no-store");
-        if (!consent) throw new AssistantException(400, "Agree to send your profile summary and this job to Gemini.");
+        if (!consent) throw new AssistantException(400, "Agree to send your profile summary and this job to our AI provider.");
         var job = jobs.getOne(id);
         if (!explanations.isConfigured()) throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY.");
         throttle(session);

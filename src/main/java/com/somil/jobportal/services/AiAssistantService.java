@@ -1,6 +1,9 @@
 package com.somil.jobportal.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -17,6 +20,7 @@ import java.util.Map;
 
 @Service
 public class AiAssistantService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(AiAssistantService.class);
     private final RestClient client;
     private final String apiKey;
     private final String model;
@@ -46,7 +50,7 @@ public class AiAssistantService {
 
     public String assist(String context, boolean recruiter) {
         if (!isConfigured()) {
-            throw new AssistantException(503, "AI is not connected yet. The site owner needs to configure GEMINI_API_KEY on the server.");
+            throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         }
         String task = recruiter
                 ? "Draft a clear, inclusive job description with a role summary, responsibilities and required skills. "
@@ -61,7 +65,7 @@ public class AiAssistantService {
     }
 
     public String compareResume(String resume, String requirements) {
-        if (!isConfigured()) throw new AssistantException(503, "AI is not connected yet. Configure GEMINI_API_KEY on the server.");
+        if (!isConfigured()) throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         return generate("JOB REQUIREMENTS:\n" + requirements + "\nCANDIDATE RESUME:\n" + resume,
                 "You help a candidate compare their own resume with a job. Give four sections: "
                 + "Evidence of relevant skills; Requirements not evidenced; Resume improvements; Interview preparation. "
@@ -99,13 +103,25 @@ public class AiAssistantService {
             }
             return text.toString().trim();
         } catch (RestClientResponseException ex) {
+            // Status and the provider's error code only: the body can echo the user's text.
+            LOGGER.warn("AI provider returned HTTP {} ({}) for model {}", ex.getStatusCode().value(), errorCode(ex), model);
             if (ex.getStatusCode().value() == 429) {
                 throw new AssistantException(429, "The AI provider's quota is temporarily exhausted. Please try again later.");
             }
-            // Never expose provider payloads or credentials to the browser or logs.
+            if (ex.getStatusCode().is5xxServerError()) {
+                throw new AssistantException(503, "The AI provider is busy right now. Please try again in a minute.");
+            }
             throw new AssistantException(502, "The AI provider is unavailable. The site owner may need to check the key and model configuration.");
         } catch (RestClientException ex) {
             throw new AssistantException(502, "The AI provider could not be reached. Please try again later.");
+        }
+    }
+
+    private static String errorCode(RestClientResponseException ex) {
+        try {
+            return new ObjectMapper().readTree(ex.getResponseBodyAsString()).path("error").path("status").asText("unknown");
+        } catch (Exception unreadable) {
+            return "unknown";
         }
     }
 
