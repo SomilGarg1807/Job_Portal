@@ -19,7 +19,7 @@
 
     <h2>How it is used and shared</h2>
     <p>We use this information to provide accounts, show jobs, process applications, let recruiters review candidates who apply, and send verification or password reset emails. The site uses hosting and database services to operate. Email providers process the recipient address and message needed to deliver account emails.</p>
-    <p>Some AI features send the text described next to their consent checkbox to Google Gemini. For example, a resume comparison sends the text you review and the job requirements. When semantic search is enabled, selected profile fields and job text may be sent for embeddings. Uploaded resumes and contact fields are excluded from that embedding text, although information typed into other free-text fields may be included.</p>
+    <p>Some AI features send the text described next to their consent checkbox to a third-party AI provider. For example, a resume comparison sends the text you review and the job requirements. When semantic search is enabled, selected profile fields and job text may be sent for embeddings. Uploaded resumes and contact fields are excluded from that embedding text, although information typed into other free-text fields may be included.</p>
 
     <h2>Google account access</h2>
     <p>The site's operator connects a Gmail account to send verification and password reset emails. HotDevJobs requests the <code>gmail.send</code> permission for this purpose. The app uses an OAuth refresh token to request access tokens and send these messages. It does not use this permission to read a mailbox. Job seekers and recruiters are not asked to connect their Google accounts.</p>

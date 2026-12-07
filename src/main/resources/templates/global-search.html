@@ -13,32 +13,25 @@
     <link rel="stylesheet" type="text/css" th:href="@{/css/search-page.css}"/>
     <link rel="stylesheet" th:href="@{/css/search-suggestions.css}"/>
     <link rel="stylesheet" th:href="@{/css/portal-controls.css}">
+    <link rel="stylesheet" th:href="@{/css/portal-header.css}">
     <script defer th:src="@{/js/portal-controls.js}"></script>
 </head>
 
 <body class="jobs-page">
-<header class="jobs-header">
+<th:block th:if="${user != null}"><header th:replace="~{fragments/portal :: header('search')}"></header></th:block>
+<header class="jobs-header" th:if="${user == null}">
     <a class="jobs-brand" th:href="@{/}">
         <span class="brand-mark"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
-        <span>hotdevjobs<em>.com</em></span>
+        <span>hotdevjobs<em>.</em></span>
     </a>
 
     <nav class="jobs-nav" aria-label="Primary navigation">
         <a class="active" th:href="@{/global-search/}">Browse jobs</a>
-        <a sec:authorize="isAuthenticated()" th:href="@{/dashboard/}">Dashboard</a>
     </nav>
 
-    <div class="jobs-actions" sec:authorize="isAnonymous()">
+    <div class="jobs-actions">
         <a class="header-login" th:href="@{/login}">Sign in</a>
         <a class="header-register" th:href="@{/register}">Create account</a>
-    </div>
-
-    <div class="jobs-actions authenticated-actions" sec:authorize="isAuthenticated()">
-        <span class="authenticated-user">
-            <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
-            <span sec:authentication="name">User</span>
-        </span>
-        <a class="header-register" th:href="@{/logout}">Logout</a>
     </div>
 </header>
 
