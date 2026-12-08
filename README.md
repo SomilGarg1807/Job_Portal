@@ -98,7 +98,7 @@ All credentials are supplied at runtime through environment variables. Nothing s
 
 | Variable | Purpose |
 | --- | --- |
-| `OPENROUTER_API_KEY` | Enables the AI assistant, resume comparison and match explanations |
+| `OPENROUTER_API_KEY` | Enables every AI feature: the assistant, resume comparison, match explanations and the AI studio (`/ai`) |
 | `OPENROUTER_MODEL` | Overrides the default model, `openai/gpt-4.1-mini` (any OpenRouter model ID) |
 | `GEMINI_API_KEY` | Embeddings for semantic job matching only |
 | `AI_EMBEDDING_ENABLED` and related `GEMINI_EMBEDDING_*` / `AI_*` settings | Semantic job matching with TiDB vector search (off by default); see [the AI package README](src/main/java/com/somil/jobportal/ai/README.md) |

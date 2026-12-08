@@ -130,7 +130,7 @@ public final class EmbeddingTexts {
     }
 
     /** Cuts at a word boundary so the model never sees half a word. */
-    static String truncate(String text, int maxChars) {
+    public static String truncate(String text, int maxChars) {
         if (text.length() <= maxChars) return text;
         int cut = text.lastIndexOf(' ', maxChars);
         return text.substring(0, cut > maxChars / 2 ? cut : maxChars);

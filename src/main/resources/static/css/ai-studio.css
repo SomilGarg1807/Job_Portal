@@ -1,0 +1,105 @@
+/* AI studio: a dark hero with the tool tabs, then one panel per tool. Tool cards come from dashboard.css. */
+.studio { max-width: 1180px; }
+
+.studio-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 44px 44px 0;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 60% 90% at 100% 0%, #e95e3233 0, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 0% 100%, #2f5b7d55 0, transparent 65%),
+    linear-gradient(135deg, #0b1b2c, #10263d 55%, #173552);
+  color: #fff;
+  box-shadow: 0 24px 60px #10263d24;
+}
+.studio-eyebrow { margin: 0 0 16px; color: #ffcfb4; font-size: 12px; font-weight: 700; letter-spacing: 2.4px; }
+.studio-eyebrow i { margin-right: 6px; }
+.studio-hero h1 { max-width: 640px; margin: 0 0 14px; font-size: 40px; line-height: 1.15; letter-spacing: -1.4px; font-weight: 750; }
+.studio-lede { max-width: 620px; margin: 0 0 14px; color: #d2dde8; font-size: 15px; line-height: 1.7; }
+.studio-trust { margin: 0 0 32px; color: #b9c9d8; font-size: 12px; }
+.studio-trust i { margin-right: 6px; color: #9fd3b6; }
+
+.studio-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 38px; margin: 0 -44px; border-top: 1px solid #ffffff1a; background: #ffffff0a; }
+.studio-tabs [role=tab] {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 18px; border: 0; border-radius: 10px;
+  background: transparent; color: #d2dde8; font-size: 13px; font-weight: 650;
+}
+.studio-tabs [role=tab]:hover { background: #ffffff14; color: #fff; }
+.studio-tabs [role=tab][aria-selected=true] { background: #fff; color: #10263d; box-shadow: 0 6px 18px #0000002e; }
+.studio-tabs [role=tab][aria-selected=true] i { color: #e95e32; }
+
+.studio-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; align-items: start; margin-top: 36px; }
+.studio-intro { position: sticky; top: 24px; padding-top: 6px; }
+.studio-intro h2 { margin: 0 0 10px; font-size: 26px; letter-spacing: -.8px; }
+.studio-intro > p { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.studio-steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.studio-steps li { position: relative; padding-left: 46px; color: var(--muted); font-size: 13px; line-height: 1.6; counter-increment: step; }
+.studio-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute; left: 0; top: -2px;
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border: 1px solid #f0c9b4; border-radius: 50%; background: #fff7f2;
+  color: var(--orange-text); font: italic 600 13px/1 Georgia, "Times New Roman", serif;
+}
+.studio-steps strong { color: var(--navy); }
+
+.studio .ai-tool { padding: 28px; border-color: #e2e8ef; border-radius: 16px; box-shadow: 0 18px 44px #10263d0d; }
+.studio .ai-tool h3 { font-size: 19px; letter-spacing: -.4px; }
+.studio .ai-search[id] { margin: 0; }
+.studio .ai-card { border-radius: 16px; box-shadow: 0 18px 44px #10263d1f; }
+.studio .ai-card h2 { max-width: none; }
+.studio-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 14px 0 4px; }
+.studio-fields .wide { grid-column: 1 / -1; }
+.studio .ai-tool > form > input, .studio .ai-tool > form > select { margin-bottom: 4px; }
+
+/* Roadmap */
+.roadmap { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.roadmap-pace { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.roadmap-pace span { padding: 4px 10px; border-radius: 99px; background: #f3f6f9; color: var(--muted); font-size: 12px; font-weight: 600; }
+.roadmap-summary { margin: 0 0 16px; font-size: 14px; line-height: 1.7; }
+.roadmap-strengths { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 22px; font-size: 12px; color: var(--muted); }
+.roadmap-strengths b { margin-right: 4px; color: var(--navy); }
+.chip { padding: 4px 10px; border: 1px solid #cfe5d8; border-radius: 99px; background: #f1f9f4; color: #2f6b4b; font-size: 12px; font-weight: 600; }
+.roadmap-phases { position: relative; display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.roadmap-phases::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(#e95e32, #e4e9ef); }
+.roadmap-phase { position: relative; padding-left: 48px; }
+.roadmap-phase-number {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 31px; height: 31px;
+  border-radius: 50%; background: #10263d; color: #fff; font: italic 600 13px/1 Georgia, "Times New Roman", serif;
+}
+.roadmap-phase .roadmap-weeks { margin: 0 0 2px; color: var(--orange-text); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.roadmap-phase h4 { margin: 0 0 4px; font-size: 15px; }
+.roadmap-phase > p { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.roadmap-phase ul { display: grid; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
+.roadmap-phase li { position: relative; padding-left: 20px; font-size: 13px; line-height: 1.55; }
+.roadmap-phase li::before { content: "\2713"; position: absolute; left: 0; color: #2f7a55; font-weight: 700; }
+.roadmap-phase .roadmap-outcome { margin: 0; color: var(--navy); padding: 8px 12px; border-radius: 8px; background: #f7f9fb; font-size: 12px; line-height: 1.6; }
+.roadmap-tip { margin: 20px 0 0; padding: 12px 14px; border-left: 3px solid #e95e32; border-radius: 0 8px 8px 0; background: #fff7f2; font-size: 13px; line-height: 1.6; }
+
+/* Candidate suggestions */
+.talent-picks { counter-reset: pick; }
+.talent-pick { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; counter-increment: pick; }
+.talent-pick::before { content: counter(pick, decimal-leading-zero); grid-row: span 6; color: #b4461f; font: italic 600 22px/1.2 Georgia, "Times New Roman", serif; }
+.talent-applied { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.talent-skills { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; }
+.talent-skills span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; color: #4f5f72; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .studio-hero { padding: 32px 26px 0; border-radius: 16px; }
+  .studio-hero h1 { font-size: 31px; }
+  .studio-tabs { margin: 0 -26px; padding: 8px 20px; }
+  .studio-panel { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 26px; }
+  .studio-intro { position: static; }
+}
+@media (max-width: 520px) {
+  .studio-hero { padding: 26px 18px 0; }
+  .studio-hero h1 { font-size: 27px; }
+  .studio-lede { font-size: 14px; }
+  .studio-tabs { margin: 0 -18px; padding: 8px 12px; }
+  .studio-tabs [role=tab] { flex: 1 1 auto; justify-content: center; padding: 11px 12px; font-size: 12px; }
+  .studio .ai-tool { padding: 20px 16px; }
+  .studio-fields { grid-template-columns: minmax(0, 1fr); }
+  .talent-pick { grid-template-columns: 30px minmax(0, 1fr); }
+}

@@ -41,6 +41,9 @@ class HiringWorkflowTests {
     @MockitoBean AiAssistantService ai;
     @MockitoBean org.springframework.data.redis.core.StringRedisTemplate redis;
     @MockitoBean com.somil.jobportal.ai.explain.MatchExplanationService explanations;
+    @MockitoBean com.somil.jobportal.ai.search.AiJobSearchService aiSearch;
+    @MockitoBean com.somil.jobportal.ai.roadmap.LearningRoadmapService roadmaps;
+    @MockitoBean com.somil.jobportal.ai.talent.CandidateSuggestionService talent;
     Users owner, outsider, candidate, otherCandidate;
     RecruiterProfile recruiter;
     JobSeekerProfile seeker;
@@ -255,5 +258,89 @@ class HiringWorkflowTests {
         verify(explanations).explain(argThat(p->p.getUserAccountId().equals(seeker.getUserAccountId())),argThat(j->j.getJobPostId().equals(job.getJobPostId())));
         mvc.perform(post(path).servletPath(path).session(session).with(seekerAuth).with(csrf()).param("consent","true"))
                 .andExpect(status().isTooManyRequests());
+    }
+    @Test void aiJobSearchIsJsonForJobSeekersOnlyAndSkipsAppliedJobs() throws Exception {
+        var seekerAuth=user(candidate.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Job Seeker"));
+        var recruiterAuth=user(owner.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Recruiter"));
+        var other=job(owner,"Platform Engineer");
+        String path="/api/ai/job-search", body="{\"wish\":\"Java in Pune\",\"includeResume\":true,\"consent\":true}";
+        var json=org.springframework.http.MediaType.APPLICATION_JSON;
+        String html=mvc.perform(get("/dashboard/").with(seekerAuth)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"ai-search-form\""))).andReturn().getResponse().getContentAsString();
+        preview("dashboard-ai-search",html);
+        mvc.perform(get("/dashboard/").with(recruiterAuth)).andExpect(content().string(not(containsString("id=\"ai-search-form\""))));
+        when(aiSearch.isConfigured()).thenReturn(true);
+        when(aiSearch.search(any(),any(),any(),any())).thenReturn(new com.somil.jobportal.ai.search.AiJobSearchService.Result(List.of(),"",1,0,false));
+        mvc.perform(post(path).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content("{\"consent\":false}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").exists());
+        mvc.perform(post(path).with(seekerAuth).contentType(json).content(body)).andExpect(status().isForbidden());
+        mvc.perform(post(path).with(recruiterAuth).header("X-Requested-With","HotDevJobs").contentType(json).content(body)).andExpect(status().isForbidden());
+        verify(aiSearch,never()).search(any(),any(),any(),any());
+        var session=new MockHttpSession();
+        mvc.perform(post(path).session(session).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content(body))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.considered").value(1));
+        verify(aiSearch).search(argThat(p->p.getUserAccountId().equals(seeker.getUserAccountId())),eq("Java in Pune"),eq(""),
+                argThat(open->open.stream().noneMatch(j->j.getJobPostId().equals(job.getJobPostId()))
+                        && open.stream().anyMatch(j->j.getJobPostId().equals(other.getJobPostId()))));
+        mvc.perform(post(path).session(session).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content(body))
+                .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.message").exists());
+    }
+    @Test void aiStudioShowsEachRoleOnlyItsOwnTools() throws Exception {
+        var seekerAuth=user(candidate.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Job Seeker"));
+        var recruiterAuth=user(owner.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Recruiter"));
+        String seekerPage=mvc.perform(get("/ai").with(seekerAuth)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"ai-search-form\""))).andExpect(content().string(containsString("id=\"roadmap-form\"")))
+                .andExpect(content().string(containsString("id=\"ai-form\""))).andExpect(content().string(not(containsString("id=\"talent-form\""))))
+                .andExpect(content().string(containsString("aria-current=\"page\"")))
+                .andReturn().getResponse().getContentAsString();
+        preview("ai-studio-seeker",seekerPage);
+        String recruiterPage=mvc.perform(get("/ai").with(recruiterAuth)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"talent-form\""))).andExpect(content().string(not(containsString("id=\"ai-search-form\""))))
+                .andExpect(content().string(not(containsString("id=\"roadmap-form\"")))).andExpect(content().string(containsString(">Java Engineer</option>")))
+                .andReturn().getResponse().getContentAsString();
+        preview("ai-studio-recruiter",recruiterPage);
+        mvc.perform(get("/ai")).andExpect(status().is3xxRedirection());
+        verifyNoInteractions(aiSearch, roadmaps, talent);
+    }
+    @Test void roadmapIsJsonForJobSeekersOnly() throws Exception {
+        var seekerAuth=user(candidate.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Job Seeker"));
+        var recruiterAuth=user(owner.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Recruiter"));
+        var json=org.springframework.http.MediaType.APPLICATION_JSON;
+        String path="/api/ai/roadmap", body="{\"goal\":\"Senior Java developer\",\"hoursPerWeek\":5,\"weeks\":8,\"consent\":true}";
+        when(roadmaps.isConfigured()).thenReturn(true);
+        when(roadmaps.build(any(),any(),anyInt(),anyInt())).thenReturn(new com.somil.jobportal.ai.roadmap.LearningRoadmapService.Roadmap(
+                "Senior Java developer",5,8,"Summary",List.of("Java"),List.of(new com.somil.jobportal.ai.roadmap.LearningRoadmapService.Phase("Depth","1-2","Focus",List.of("Build"),"API")),"Tip"));
+        mvc.perform(post(path).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content("{\"hoursPerWeek\":5,\"weeks\":8,\"consent\":false}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(path).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content("{\"hoursPerWeek\":99,\"weeks\":8,\"consent\":true}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(path).with(recruiterAuth).header("X-Requested-With","HotDevJobs").contentType(json).content(body)).andExpect(status().isForbidden());
+        verify(roadmaps,never()).build(any(),any(),anyInt(),anyInt());
+        mvc.perform(post(path).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.phases[0].title").value("Depth")).andExpect(jsonPath("$.strengths[0]").value("Java"));
+        verify(roadmaps).build(argThat(p->p.getUserAccountId().equals(seeker.getUserAccountId())),eq("Senior Java developer"),eq(5),eq(8));
+    }
+    @Test void candidateSuggestionsUseOnlyTheRecruitersOwnApplicantsAndJobs() throws Exception {
+        var seekerAuth=user(candidate.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Job Seeker"));
+        var recruiterAuth=user(owner.getEmail()).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("Recruiter"));
+        var json=org.springframework.http.MediaType.APPLICATION_JSON;
+        var foreign=job(outsider,"Someone else's role");
+        applications.saveAndFlush(new JobSeekerApply(null,seekers.findById(otherCandidate.getUserId()).orElseThrow(),foreign,new Date(),""));
+        String path="/api/ai/candidates";
+        when(talent.isConfigured()).thenReturn(true);
+        when(talent.suggest(any(),any(),any())).thenReturn(new com.somil.jobportal.ai.talent.CandidateSuggestionService.Result(List.of(),"",1,0,0));
+        mvc.perform(post(path).with(seekerAuth).header("X-Requested-With","HotDevJobs").contentType(json).content("{\"role\":\"Java\",\"consent\":true}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(path).with(recruiterAuth).header("X-Requested-With","HotDevJobs").contentType(json)
+                .content("{\"jobId\":"+foreign.getJobPostId()+",\"consent\":true}")).andExpect(status().isForbidden());
+        mvc.perform(post(path).with(recruiterAuth).header("X-Requested-With","HotDevJobs").contentType(json).content("{\"role\":\"Java\",\"minExperience\":-1,\"consent\":true}"))
+                .andExpect(status().isBadRequest());
+        verify(talent,never()).suggest(any(),any(),any());
+        mvc.perform(post(path).with(recruiterAuth).header("X-Requested-With","HotDevJobs").contentType(json)
+                .content("{\"jobId\":"+job.getJobPostId()+",\"skills\":\"Java\",\"maxPay\":20,\"currency\":\"INR\",\"consent\":true}"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.considered").value(1));
+        verify(talent).suggest(argThat(spec->"Java".equals(spec.skills()) && new BigDecimal("20").compareTo(spec.maxPay())==0 && "INR".equals(spec.currency())),
+                argThat(j->j.getJobPostId().equals(job.getJobPostId())),
+                argThat(list->list.size()==1 && list.get(0).getUserId().getUserAccountId().equals(seeker.getUserAccountId())));
     }
 }

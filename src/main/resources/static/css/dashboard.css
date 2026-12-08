@@ -50,3 +50,32 @@
 .profile-panel[open] summary i{transform:rotate(180deg)}
 .profile-panel-body{padding-top:16px}
 .profile-panel .progress-heading{margin-top:2px}
+/* AI tools: the dashboard's AI search and every AI studio tool share these cards. */
+.search-row .ai-trigger { background: #10263d; color: #fff; }
+.search-row .ai-trigger:hover { background: #203b55; }
+/* Search and AI search share one row whenever the search bar wraps. */
+@media (max-width: 1200px) { .search-row > .button { width: auto; flex: 1 1 40%; } }
+@media (max-width: 1000px) { .search-row > .button { flex: 0 0 auto; } }
+@media (max-width: 760px) { .search-row { flex-wrap: wrap; } .search-field { flex-basis: 42%; } .search-row > .button { flex: 1 1 40%; } }
+.ai-search[id] { margin: 0 0 18px; }
+.ai-tool { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ai-tool h3 { margin: 0 0 4px; font-size: 16px; }
+.ai-tool > p { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.ai-tool label:not(.consent) { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 650; }
+.ai-tool label .muted { font-weight: 400; }
+.ai-tool textarea, .ai-tool input:not([type=checkbox]), .ai-tool select { width: 100%; padding: 10px; border: 1px solid #7d8b9c; border-radius: 7px; background: #fff; color: var(--navy); font-size: 13px; line-height: 1.5; }
+.ai-tool textarea { min-height: 64px; resize: vertical; }
+.ai-tool .consent { color: var(--muted); }
+.ai-tool-submit { background: #10263d; color: #fff; }
+.ai-tool-submit:hover { background: #203b55; }
+.ai-tool-status { margin: 14px 0 0; font-size: 13px; line-height: 1.6; }
+.ai-tool-status:empty { display: none; }
+.ai-tool-footnote { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+.ai-picks { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.ai-pick { padding: 14px 16px; border: 1px solid var(--line); border-radius: 9px; }
+.ai-pick h4 { margin: 0; font-size: 15px; }
+.ai-pick h4 a { color: var(--navy); }
+.ai-pick h4 a:hover { color: var(--orange-text); }
+.ai-pick-meta { margin: 3px 0 8px; color: var(--muted); font-size: 12px; }
+.ai-pick-reason { margin: 0; font-size: 13px; line-height: 1.6; }
+.ai-pick-quote { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
