@@ -38,15 +38,7 @@ public class AiAssistantController {
         if (!assistant.isConfigured()) {
             throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
         }
-        // Bound provider usage per session, without an unbounded in-memory user map.
-        synchronized (session) {
-            long now = System.currentTimeMillis();
-            Long lastRequest = (Long) session.getAttribute("aiLastRequest");
-            if (lastRequest != null && now - lastRequest < 30_000) {
-                throw new AssistantException(429, "Please wait 30 seconds between AI requests.");
-            }
-            session.setAttribute("aiLastRequest", now);
-        }
+        AiRateLimit.check(session);
         return Map.of("text", assistant.assist(request.context().trim(), recruiter));
     }
 

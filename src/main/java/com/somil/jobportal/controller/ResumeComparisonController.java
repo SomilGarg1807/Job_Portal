@@ -69,7 +69,7 @@ public class ResumeComparisonController {
         String requirements = "Role: " + job.getJobTitle() + "\nExperience: " + job.getExperienceLabel()
                 + "\n" + JobContent.plainText(Objects.toString(job.getDescriptionOfJob(), ""));
         requirements = requirements.substring(0, Math.min(requirements.length(), 16000));
-        throttle(session);
+        AiRateLimit.check(session);
         return Map.of("text", ai.compareResume(resume.trim(), requirements));
     }
     /** Sends only the profile fields used for matching (no name, contact details, pay or resume). */
@@ -81,16 +81,8 @@ public class ResumeComparisonController {
         if (!consent) throw new AssistantException(400, "Agree to send your profile summary and this job to our AI provider.");
         var job = jobs.getOne(id);
         if (!explanations.isConfigured()) throw new AssistantException(503, "The AI assistant is not set up yet. Please try again later.");
-        throttle(session);
+        AiRateLimit.check(session);
         return explanations.explain(profile, job);
-    }
-    private static void throttle(HttpSession session) {
-        synchronized (session) {
-            long now = System.currentTimeMillis();
-            Long last = (Long) session.getAttribute("aiLastRequest");
-            if (last != null && now - last < 30000) throw new AssistantException(429, "Please wait 30 seconds between AI requests.");
-            session.setAttribute("aiLastRequest", now);
-        }
     }
     @ExceptionHandler(AssistantException.class) @ResponseBody
     public ResponseEntity<Map<String,String>> error(AssistantException ex) {

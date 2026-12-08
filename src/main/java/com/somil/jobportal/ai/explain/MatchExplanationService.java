@@ -3,26 +3,15 @@ package com.somil.jobportal.ai.explain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi;
-import org.springframework.ai.openai.api.ResponseFormat;
-import org.springframework.ai.retry.NonTransientAiException;
-import org.springframework.ai.retry.TransientAiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestClient;
 
 import com.somil.jobportal.ai.EmbeddingStrategy;
 import com.somil.jobportal.ai.OpenRouter;
@@ -42,7 +31,6 @@ import com.somil.jobportal.services.AiAssistantService.AssistantException;
 public class MatchExplanationService {
     private static final Logger log = LoggerFactory.getLogger(MatchExplanationService.class);
     static final int MAX_POINTS = 5;
-    private static final Pattern STATUS = Pattern.compile("(\\d{3}) ");
     private static final String INSTRUCTION = """
             You explain how a job seeker's profile relates to one job posting.
             Return "matches": requirements in the job that the profile shows evidence for, and
@@ -61,21 +49,7 @@ public class MatchExplanationService {
     @Autowired
     public MatchExplanationService(@Value("${OPENROUTER_API_KEY:}") String apiKey,
                                    @Value("${OPENROUTER_MODEL:" + OpenRouter.DEFAULT_MODEL + "}") String model) {
-        this(StringUtils.hasText(apiKey) ? ChatClient.create(OpenAiChatModel.builder()
-                .openAiApi(OpenAiApi.builder().baseUrl(OpenRouter.BASE_URL).apiKey(apiKey)
-                        .restClientBuilder(RestClient.builder().requestFactory(timeouts())).build())
-                .defaultOptions(OpenAiChatOptions.builder().model(model).temperature(0.2).maxTokens(1500)
-                        .responseFormat(ResponseFormat.builder().type(ResponseFormat.Type.JSON_OBJECT).build()).build())
-                // One attempt: a person is waiting, and the session limit already spaces out retries.
-                .retryTemplate(RetryTemplate.builder().maxAttempts(1).build())
-                .build()) : null, model);
-    }
-
-    private static SimpleClientHttpRequestFactory timeouts() {
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(5_000);
-        factory.setReadTimeout(30_000);
-        return factory;
+        this(StringUtils.hasText(apiKey) ? OpenRouter.jsonChat(apiKey, model, 0.2, 1500) : null, model);
     }
 
     MatchExplanationService(ChatClient chat, String model) {
@@ -102,7 +76,7 @@ public class MatchExplanationService {
             draft = response.entity();
             usage = response.response() == null ? null : response.response().getMetadata().getUsage();
         } catch (RuntimeException ex) {
-            throw providerError(ex);
+            throw OpenRouter.failure("Match explanation", ex);
         }
         if (draft == null) throw new AssistantException(502, "No explanation was returned. Please try again.");
         Explanation result = verify(draft, profileText, jobText);
@@ -144,21 +118,6 @@ public class MatchExplanationService {
     private static String trim(String value) {
         String text = value.trim();
         return text.length() <= 300 ? text : text.substring(0, 300) + "…";
-    }
-
-    private static AssistantException providerError(RuntimeException ex) {
-        int code = 0;
-        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
-            // Spring AI reports a provider error as "<status> <reason> - <body>"; keep the status only.
-            Matcher status = STATUS.matcher(Objects.toString(cause.getMessage(), ""));
-            if ((cause instanceof NonTransientAiException || cause instanceof TransientAiException) && status.lookingAt())
-                code = Integer.parseInt(status.group(1));
-        }
-        // Never expose provider payloads or credentials to the browser or logs.
-        log.warn("Match explanation failed: {} (provider HTTP {})", ex.getClass().getSimpleName(), code == 0 ? "none" : code);
-        if (code == 429) return new AssistantException(429, "The AI provider's quota is temporarily exhausted. Please try again later.");
-        if (code >= 500) return new AssistantException(503, "The AI provider is busy right now. Please try again in a minute.");
-        return new AssistantException(502, "The AI provider is unavailable. Please try again later.");
     }
 
     /** What the model is asked to return. */

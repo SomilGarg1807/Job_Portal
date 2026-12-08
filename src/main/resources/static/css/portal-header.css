@@ -28,10 +28,10 @@
     .workspace-header nav { gap: 18px; }
     .workspace-header .role-label { display: none; }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     .workspace-header { flex-wrap: wrap; gap: 10px 16px; padding: 12px 16px 0; }
     .header-end { margin-left: auto; gap: 10px; }
-    .workspace-header nav, .workspace-header.guest-header nav { order: 3; width: 100%; margin: 0; gap: 20px; overflow-x: auto; border-top: 1px solid var(--ph-line); }
+    .workspace-header nav, .workspace-header.guest-header nav { order: 3; flex-wrap: wrap; width: 100%; margin: 0; gap: 0 20px; border-top: 1px solid var(--ph-line); }
     .workspace-header nav a { padding: 10px 0; }
     .workspace-header .brand { font-size: 19px; }
     .workspace-header .brand-icon { width: 30px; height: 32px; font-size: 14px; }
@@ -42,3 +42,4 @@
 @media (max-width: 420px) {
     .workspace-header .account-name { display: none; }
 }
+.workspace-header .nav-ai i { margin-right: 4px; color: var(--ph-accent); }

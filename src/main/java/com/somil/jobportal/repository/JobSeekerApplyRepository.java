@@ -24,6 +24,8 @@ public interface JobSeekerApplyRepository extends JpaRepository<JobSeekerApply, 
 
     boolean existsByUserIdUserAccountIdAndJobPostedByIdUserId(Integer candidateId, Integer recruiterId);
 
+    List<JobSeekerApply> findByJobPostedByIdUserId(Integer recruiterId);
+
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @org.springframework.data.jpa.repository.Query("select a from JobSeekerApply a where a.id = :id")
     java.util.Optional<JobSeekerApply> findForUpdate(Integer id);

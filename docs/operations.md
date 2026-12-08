@@ -150,4 +150,16 @@ Profile photos and resumes are stored in the database (`stored_file` table), not
 - `/resume-comparison/{jobId}` is candidate-only. Text PDFs up to 3 MB and 10 pages can be extracted from the profile resume. Scanned, encrypted, missing or unsupported files fall back to manual text entry. Candidates must review and consent before text is sent to the AI provider; extracted and generated text is not persisted by this feature.
 - Comparison shares the 30-second AI cooldown and existing `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` configuration. No additional environment variables are required. Provider calls are mocked in automated tests.
 
+### AI studio
+
+`/ai` holds the AI tools, one tab each. The page only renders forms; every tool is a JSON endpoint under `/api/ai/`, protected like `/api/ai/assist` (an `X-Requested-With: HotDevJobs` header, a consent flag, and the shared 30-second limit per session).
+
+| Endpoint | Who | What the model receives |
+| --- | --- | --- |
+| `POST /api/ai/job-search` | Job seekers | Profile summary with location preferences, an optional request, optionally the PDF resume text with emails, phone numbers, links and the person's name removed, and up to 30 open jobs they have not applied to, ranked by keywords first |
+| `POST /api/ai/roadmap` | Job seekers | Profile summary, goal, hours per week and number of weeks |
+| `POST /api/ai/candidates` | Recruiters | The role, and up to 30 of the recruiter's own applicants as `CANDIDATE n` summaries. Pay, location and notice period are filtered on the server and never sent |
+
+Picks and suggestions must name an item from the list sent and quote its text, or they are dropped and counted. Roadmap strengths must quote the profile, and links are stripped from roadmap text. `AiStudioLiveTests` calls the real model with `-Dlive.ai=true` and `OPENROUTER_API_KEY` set.
+
 Email delivery remains unchanged. `spring-boot-starter-mail` provides an SMTP client, not an email delivery service. Render free web services block outbound ports 25, 465 and 587, so Gmail SMTP is unavailable there. The existing HTTPS mail integration avoids those ports. Sending specifically as a Gmail account through HTTPS requires a separate Gmail API OAuth setup.

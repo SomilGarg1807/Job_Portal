@@ -26,6 +26,7 @@
     <a class="brand" th:href="@{/dashboard/}"><span class="brand-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span><span>hotdevjobs<span class="accent">.</span></span></a>
     <nav aria-label="Main navigation">
         <a th:href="@{/dashboard/}" th:classappend="${section == 'dashboard' ? 'current' : ''}" th:attr="aria-current=${section == 'dashboard' ? 'page' : null}">Dashboard</a>
+        <a class="nav-ai" th:href="@{/ai}" th:classappend="${section == 'ai' ? 'current' : ''}" th:attr="aria-current=${section == 'ai' ? 'page' : null}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI studio</a>
         <a th:href="${recruiter} ? @{/recruiter/candidates} : @{/applications}" th:classappend="${section == 'applications' ? 'current' : ''}" th:attr="aria-current=${section == 'applications' ? 'page' : null}" th:text="${recruiter ? 'Candidates' : 'Applications'}"></a>
         <a th:if="${recruiter}" th:href="@{/dashboard/add}" th:classappend="${section == 'post' ? 'current' : ''}" th:attr="aria-current=${section == 'post' ? 'page' : null}">Post a job</a>
         <a th:unless="${recruiter}" th:href="@{/dashboard/(view='saved')}" th:classappend="${section == 'saved' ? 'current' : ''}" th:attr="aria-current=${section == 'saved' ? 'page' : null}">Saved jobs</a>
@@ -51,6 +52,20 @@
     <div class="ai-result-actions"><button id="ai-copy" class="button secondary" type="button" hidden>Copy result</button><button th:if="${editor}" id="ai-use" class="button primary" type="button" hidden>Replace description with draft</button></div>
     <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
     <p class="ai-footnote">Review every draft. AI can make mistakes.</p>
+</section>
+<section th:fragment="aiJobSearch(hasResume, collapsed)" class="ai-tool ai-search" id="ai-search" aria-labelledby="ai-search-heading" th:hidden="${collapsed}">
+    <h3 id="ai-search-heading">Let AI find jobs for you</h3>
+    <p th:text="${'It reads your profile' + (hasResume ? ' and resume' : '') + ', picks from the open jobs you have not applied to, and says why each one fits.'}"></p>
+    <form id="ai-search-form" th:action="@{/api/ai/job-search}" th:data-job-url="@{/job-details-apply/}">
+        <label for="ai-search-wish">Anything to add? <span class="muted">Optional</span></label>
+        <textarea id="ai-search-wish" name="wish" rows="2" maxlength="500" placeholder="e.g. Remote backend roles, no banking, open to moving to Pune"></textarea>
+        <label class="consent" th:if="${hasResume}"><input type="checkbox" name="includeResume" checked> Include my resume. Email addresses, phone numbers, links and my name are removed first.</label>
+        <label class="consent"><input type="checkbox" name="consent" required> Send my profile (headline, desired role, experience, current company, location, work preferences and skills), what I type above and the open jobs to our third-party AI provider. My contact details and pay are not sent.</label>
+        <button class="button ai-tool-submit" type="submit"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Find jobs for me</button>
+    </form>
+    <p id="ai-search-status" class="ai-tool-status" role="status" aria-live="polite"></p>
+    <ol id="ai-search-results" class="ai-picks" hidden></ol>
+    <p class="ai-tool-footnote">AI picks can be wrong. Check each job before you apply.</p>
 </section>
 </body>
 </html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI studio | HotDevJobs</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/portal-header.css}">
+    <link rel="stylesheet" th:href="@{/css/ai-studio.css}">
+    <script defer th:src="@{/js/portal.js}"></script>
+    <script defer th:src="@{/js/ai-assistant.js}"></script>
+    <script defer th:src="@{/js/ai-job-search.js}"></script>
+    <script defer th:src="@{/js/ai-studio.js}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header th:replace="~{fragments/portal :: header('ai')}"></header>
+<main id="main" class="studio">
+    <section class="studio-hero">
+        <p class="studio-eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI STUDIO</p>
+        <h1 th:text="${recruiter ? 'Meet the right people, sooner.' : 'Your next step, thoughtfully planned.'}"></h1>
+        <p class="studio-lede" th:text="${recruiter
+            ? 'Rank your applicants against the role you have in mind, and draft clearer job posts. Every suggestion shows its reasoning.'
+            : 'Find jobs that fit, plan what to learn next, and practise for the interview. Every answer shows its reasoning.'}"></p>
+        <p class="studio-trust"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Nothing is sent until you tick the consent box, and contact details are never sent.</p>
+        <div class="studio-tabs" role="tablist" aria-label="AI tools">
+            <th:block th:unless="${recruiter}">
+                <button type="button" role="tab" id="tab-jobs" aria-controls="panel-jobs" aria-selected="true"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs</button>
+                <button type="button" role="tab" id="tab-roadmap" aria-controls="panel-roadmap" aria-selected="false" tabindex="-1"><i class="fa-solid fa-route" aria-hidden="true"></i> Learning roadmap</button>
+                <button type="button" role="tab" id="tab-interview" aria-controls="panel-interview" aria-selected="false" tabindex="-1"><i class="fa-regular fa-comments" aria-hidden="true"></i> Interview prep</button>
+            </th:block>
+            <th:block th:if="${recruiter}">
+                <button type="button" role="tab" id="tab-talent" aria-controls="panel-talent" aria-selected="true"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Suggest candidates</button>
+                <button type="button" role="tab" id="tab-describe" aria-controls="panel-describe" aria-selected="false" tabindex="-1"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Job description</button>
+            </th:block>
+        </div>
+    </section>
+
+    <th:block th:unless="${recruiter}">
+        <section class="studio-panel" role="tabpanel" id="panel-jobs" aria-labelledby="tab-jobs">
+            <div class="studio-intro">
+                <h2>Jobs picked for you</h2>
+                <p>Skip the scrolling. Tell us what matters and get a short list of roles worth your time.</p>
+                <ol class="studio-steps">
+                    <li><strong>Reads</strong> your profile, and your resume if you choose.</li>
+                    <li><strong>Shortlists</strong> open jobs you have not applied to yet.</li>
+                    <li><strong>Explains</strong> every pick with words quoted from the job. Picks it cannot back up are removed.</li>
+                </ol>
+            </div>
+            <section th:replace="~{fragments/portal :: aiJobSearch(${hasResume}, false)}"></section>
+        </section>
+
+        <section class="studio-panel" role="tabpanel" id="panel-roadmap" aria-labelledby="tab-roadmap" hidden>
+            <div class="studio-intro">
+                <h2>A learning roadmap</h2>
+                <p>Turn where you are into a week-by-week plan for where you want to be.</p>
+                <ol class="studio-steps">
+                    <li><strong>Starts</strong> from the skills already in your profile.</li>
+                    <li><strong>Fits</strong> the hours you really have each week.</li>
+                    <li><strong>Ends</strong> each phase with something you can show an employer.</li>
+                </ol>
+            </div>
+            <div class="ai-tool">
+                <h3>Plan what to learn next</h3>
+                <p>Pick a goal and a pace. You can change either and try again.</p>
+                <form id="roadmap-form" th:action="@{/api/ai/roadmap}">
+                    <label for="roadmap-goal">Where do you want to get to?</label>
+                    <input id="roadmap-goal" name="goal" maxlength="200" th:value="${user.desiredJobTitle}" placeholder="e.g. Senior backend engineer, or a move into data engineering">
+                    <div class="studio-fields">
+                        <div><label for="roadmap-hours">Time each week</label>
+                            <select id="roadmap-hours" name="hoursPerWeek"><option value="3">3 hours</option><option value="5" selected>5 hours</option><option value="10">10 hours</option><option value="20">20 hours</option></select></div>
+                        <div><label for="roadmap-weeks">Timeline</label>
+                            <select id="roadmap-weeks" name="weeks"><option value="4">1 month</option><option value="8" selected>2 months</option><option value="12">3 months</option><option value="24">6 months</option></select></div>
+                    </div>
+                    <label class="consent"><input type="checkbox" name="consent" required> Send my headline, desired role, experience, work preferences and skills, plus my goal, to our third-party AI provider. My name, contact details, pay and resume are not sent.</label>
+                    <button class="button ai-tool-submit" type="submit"><i class="fa-solid fa-route" aria-hidden="true"></i> Build my roadmap</button>
+                </form>
+                <p id="roadmap-status" class="ai-tool-status" role="status" aria-live="polite"></p>
+                <div id="roadmap-result" class="roadmap" hidden></div>
+                <p class="ai-tool-footnote">A starting point, not a syllabus. Adjust it to what you enjoy.</p>
+            </div>
+        </section>
+
+        <section class="studio-panel" role="tabpanel" id="panel-interview" aria-labelledby="tab-interview" hidden>
+            <div class="studio-intro">
+                <h2>Interview prep</h2>
+                <p>Practise the questions a role is likely to bring, before someone asks them for real.</p>
+                <ol class="studio-steps">
+                    <li><strong>Describe</strong> the role and the skills you want to practise.</li>
+                    <li><strong>Get</strong> role-specific questions and a short practice plan.</li>
+                    <li><strong>Pair it</strong> with "Explain the match" on any job page.</li>
+                </ol>
+            </div>
+            <section th:replace="~{fragments/portal :: assistant('Walk in ready.', 'Questions and a practice plan shaped around the role you are aiming for.', 'Create practice plan', false)}"></section>
+        </section>
+    </th:block>
+
+    <th:block th:if="${recruiter}">
+        <section class="studio-panel" role="tabpanel" id="panel-talent" aria-labelledby="tab-talent">
+            <div class="studio-intro">
+                <h2>Candidate suggestions</h2>
+                <p>Describe the role. AI ranks the people who have applied to your jobs and tells you why each one fits.</p>
+                <ol class="studio-steps">
+                    <li><strong>Filters</strong> on pay, experience, location and notice period here, on our server.</li>
+                    <li><strong>Ranks</strong> the rest on skills and experience, without names or personal details.</li>
+                    <li><strong>Quotes</strong> each person's profile, so you can check every reason.</li>
+                </ol>
+            </div>
+            <div class="ai-tool">
+                <h3>Describe the person you need</h3>
+                <p>Every field is optional. Start from one of your jobs to reuse its description.</p>
+                <form id="talent-form" th:action="@{/api/ai/candidates}" th:data-profile-url="@{/job-seeker-profile/}">
+                    <label for="talent-job">Start from one of your jobs</label>
+                    <select id="talent-job" name="jobId">
+                        <option value="">No, I'll describe the role</option>
+                        <option th:each="j : ${myJobs}" th:value="${j.jobPostId}" th:text="${j.jobTitle}"></option>
+                    </select>
+                    <div class="studio-fields">
+                        <div class="wide"><label for="talent-role">Role</label><input id="talent-role" name="role" maxlength="120" placeholder="e.g. Senior Java developer"></div>
+                        <div class="wide"><label for="talent-skills">Must-have skills</label><input id="talent-skills" name="skills" maxlength="300" placeholder="Comma separated, e.g. Java, Spring Boot, AWS"></div>
+                        <div><label for="talent-min">Experience from (years)</label><input id="talent-min" name="minExperience" type="number" min="0" max="60"></div>
+                        <div><label for="talent-max">Experience up to (years)</label><input id="talent-max" name="maxExperience" type="number" min="0" max="60"></div>
+                        <div><label for="talent-pay">Budget: highest expected pay</label><input id="talent-pay" name="maxPay" type="number" min="0" step="any"></div>
+                        <div><label for="talent-currency">Currency</label>
+                            <select id="talent-currency" name="currency"><option value="">Any</option><option value="INR">INR (lakhs)</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option></select></div>
+                        <div><label for="talent-type">Employment type</label>
+                            <select id="talent-type" name="employmentType"><option value="">Any</option><option value="Full-Time">Full-time</option><option value="Part-Time">Part-time</option><option value="Freelance">Freelance / contract</option><option value="Internship">Internship</option></select></div>
+                        <div><label for="talent-mode">Work mode</label>
+                            <select id="talent-mode" name="workMode"><option value="">Any</option><option value="Remote-Only">Remote</option><option value="Partial-Remote">Hybrid</option><option value="Office-Only">On-site</option></select></div>
+                        <div><label for="talent-location">Location</label><input id="talent-location" name="location" maxlength="100" placeholder="City, state or country"></div>
+                        <div><label for="talent-notice">Can join within (days)</label><input id="talent-notice" name="maxNoticeDays" type="number" min="0" max="365"></div>
+                        <div class="wide"><label for="talent-notes">Anything else? <span class="muted">Optional</span></label><textarea id="talent-notes" name="notes" maxlength="500" rows="2" placeholder="e.g. fintech experience, has mentored juniors"></textarea></div>
+                    </div>
+                    <label class="consent"><input type="checkbox" name="consent" required> Send these requirements and a summary of each matching applicant (headline, desired role, experience, work preferences and skills) to our third-party AI provider. Names, contact details, pay, location and resumes are not sent.</label>
+                    <button class="button ai-tool-submit" type="submit"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Suggest candidates</button>
+                </form>
+                <p id="talent-status" class="ai-tool-status" role="status" aria-live="polite"></p>
+                <ol id="talent-results" class="ai-picks talent-picks" hidden></ol>
+                <p class="ai-tool-footnote">Suggestions support your judgement; they never replace it. Review each profile yourself.</p>
+            </div>
+        </section>
+
+        <section class="studio-panel" role="tabpanel" id="panel-describe" aria-labelledby="tab-describe" hidden>
+            <div class="studio-intro">
+                <h2>Job description draft</h2>
+                <p>A clear post attracts the right conversations. Start from a few lines and edit from there.</p>
+                <ol class="studio-steps">
+                    <li><strong>Describe</strong> the role, the must-haves and the team.</li>
+                    <li><strong>Get</strong> a structured draft with responsibilities and requirements.</li>
+                    <li><strong>Review</strong> it, then paste it into a new or existing post.</li>
+                </ol>
+            </div>
+            <section th:replace="~{fragments/portal :: assistant('Make your role shine.', 'Turn a role and a few requirements into a clear job-description draft.', 'Draft job description', false)}"></section>
+        </section>
+    </th:block>
+
+    <footer class="page-footer"><span>hotdevjobs<span class="accent">.</span></span><span>Good work. Great possibilities.</span></footer>
+</main>
+</body>
+</html>
